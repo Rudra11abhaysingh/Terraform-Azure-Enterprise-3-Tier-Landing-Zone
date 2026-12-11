@@ -32,3 +32,8 @@ Desktop.ini
 
 # macOS
 .DS_Store
+# Local artifacts & backups
+tfplan
+*.tfplan
+*.bak
+checkov-*.json
