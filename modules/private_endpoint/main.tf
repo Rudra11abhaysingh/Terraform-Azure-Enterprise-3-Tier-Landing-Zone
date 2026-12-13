@@ -16,7 +16,7 @@ resource "azurerm_private_endpoint" "key_vault" {
   subnet_id           = var.subnet_id
 
   private_service_connection {
-    name                           = "psc-keyvault-dev-001"
+    name                           = var.private_service_connection_name
     private_connection_resource_id = var.key_vault_id
     subresource_names              = ["vault"]
     is_manual_connection           = false

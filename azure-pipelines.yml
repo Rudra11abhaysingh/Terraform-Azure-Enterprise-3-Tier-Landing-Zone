@@ -142,12 +142,13 @@ stages:
         targetType: inline
         script: |
           $ErrorActionPreference = "Stop"
-          Set-Location "$(TF_WORKING_DIR)"
+          foreach ($environment in @("dev", "test", "prod")) {
+              Set-Location "$(TF_WORKING_DIR)\environments\$environment"
+              terraform init -backend=false -input=false
 
-          terraform init -backend=false -input=false
-
-          if ($LASTEXITCODE -ne 0) {
-              throw "Terraform init failed"
+              if ($LASTEXITCODE -ne 0) {
+                  throw "Terraform init failed for $environment"
+              }
           }
 
     - task: PowerShell@2
@@ -156,12 +157,13 @@ stages:
         targetType: inline
         script: |
           $ErrorActionPreference = "Stop"
-          Set-Location "$(TF_WORKING_DIR)"
+          foreach ($environment in @("dev", "test", "prod")) {
+              Set-Location "$(TF_WORKING_DIR)\environments\$environment"
+              terraform validate
 
-          terraform validate
-
-          if ($LASTEXITCODE -ne 0) {
-              throw "Terraform validation failed"
+              if ($LASTEXITCODE -ne 0) {
+                  throw "Terraform validation failed for $environment"
+              }
           }
 
     - task: PowerShell@2
@@ -240,12 +242,13 @@ stages:
         targetType: inline
         script: |
           $ErrorActionPreference = "Stop"
-          Set-Location "$(TF_WORKING_DIR)"
+          foreach ($environment in @("dev", "test", "prod")) {
+              Set-Location "$(TF_WORKING_DIR)\environments\$environment"
+              terraform init -input=false
 
-          terraform init -input=false
-
-          if ($LASTEXITCODE -ne 0) {
-              throw "Terraform init failed. Check backend configuration and permissions."
+              if ($LASTEXITCODE -ne 0) {
+                  throw "Terraform init failed for $environment. Check backend configuration and permissions."
+              }
           }
 
     - task: AzureCLI@2
@@ -256,7 +259,6 @@ stages:
         scriptLocation: inlineScript
         inlineScript: |
           $ErrorActionPreference = "Stop"
-          Set-Location "$(TF_WORKING_DIR)"
 
           Write-Host "=== Azure Identity ==="
           az account show --output table
@@ -264,11 +266,14 @@ stages:
           if ($LASTEXITCODE -ne 0) {
               throw "Azure service connection authentication failed."
           }
+ 
+          foreach ($environment in @("dev", "test", "prod")) {
+              Set-Location "$(TF_WORKING_DIR)\environments\$environment"
+              terraform plan -input=false -out="$(Build.ArtifactStagingDirectory)\$environment.tfplan"
 
-          terraform plan -input=false -out="$(Build.ArtifactStagingDirectory)\tfplan"
-
-          if ($LASTEXITCODE -ne 0) {
-              throw "Terraform plan failed."
+              if ($LASTEXITCODE -ne 0) {
+                  throw "Terraform plan failed for $environment."
+              }
           }
 
     - task: PublishBuildArtifacts@1

@@ -237,6 +237,27 @@ git clone https://github.com/Rudra11abhaysingh/Terraform-Azure-Enterprise-3-Tier
 cd Terraform-Azure-Enterprise-3-Tier-Landing-Zone
 ```
 
+### Environment folders
+
+The environment-specific Terraform configurations are isolated under:
+
+``` text
+environments/dev
+environments/test
+environments/prod
+```
+
+Run commands from the target environment folder:
+
+``` bash
+cd environments/dev
+terraform init
+terraform plan
+terraform apply
+```
+
+Replace `dev` with `test` or `prod` for the other environments.
+
 ### 2️⃣ Initialize Terraform
 
 ``` bash

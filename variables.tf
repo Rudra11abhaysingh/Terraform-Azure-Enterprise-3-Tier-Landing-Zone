@@ -137,3 +137,54 @@ variable "azure_bastion" {
     public_ip_name       = string
   })
 }
+
+variable "private_dns" {
+  description = "Private DNS zone configuration"
+
+  type = object({
+    resource_group_name  = string
+    virtual_network_name = string
+    zone_name            = string
+    link_name            = string
+  })
+}
+
+variable "private_endpoint" {
+  description = "Key Vault private endpoint configuration"
+
+  type = object({
+    name                            = string
+    location                        = string
+    resource_group_name             = string
+    private_service_connection_name = string
+  })
+}
+
+variable "storage_accounts" {
+  description = "Map of Storage Accounts"
+
+  type = map(object({
+    name                       = string
+    resource_group_name        = string
+    location                   = string
+    account_tier               = string
+    account_replication_type   = string
+    min_tls_version            = string
+    https_traffic_only_enabled = bool
+  }))
+}
+
+variable "managed_disks" {
+  description = "Map of managed disks"
+
+  type = map(object({
+    name                 = string
+    location             = string
+    resource_group_name  = string
+    storage_account_type = string
+    create_option        = string
+    disk_size_gb         = number
+    vm_name              = string
+    lun                  = number
+  }))
+}

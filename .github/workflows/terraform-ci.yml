@@ -16,6 +16,13 @@ jobs:
   terraform:
     name: Terraform CI
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        environment:
+          - dev
+          - test
+          - prod
 
     steps:
       - name: Checkout repository
@@ -28,7 +35,9 @@ jobs:
         run: terraform fmt -check -recursive
 
       - name: Terraform Init
-        run: terraform init -input=false
+        working-directory: environments/${{ matrix.environment }}
+        run: terraform init -backend=false -input=false
 
       - name: Terraform Validate
+        working-directory: environments/${{ matrix.environment }}
         run: terraform validate

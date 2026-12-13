@@ -21,3 +21,7 @@ variable "key_vault_id" {
 variable "private_dns_zone_id" {
   type = string
 }
+
+variable "private_service_connection_name" {
+  type = string
+}

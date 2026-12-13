@@ -12,6 +12,7 @@ crash.*.log
 # Variable files (contains secrets)
 *.tfvars
 *.tfvars.json
+!environments/**/*.tfvars
 
 # Override files
 override.tf

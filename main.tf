@@ -96,8 +96,10 @@ module "private_dns" {
 
   source = "./modules/private_dns"
 
-  resource_group_name  = "rg-dev-001"
-  virtual_network_name = "vnet-dev-001"
+  resource_group_name  = var.private_dns.resource_group_name
+  virtual_network_name = var.private_dns.virtual_network_name
+  zone_name            = var.private_dns.zone_name
+  link_name            = var.private_dns.link_name
 }
 
 module "private_endpoint" {
@@ -109,9 +111,10 @@ module "private_endpoint" {
 
   source = "./modules/private_endpoint"
 
-  private_endpoint_name = "pe-kv-dev-001"
-  location              = "Central India"
-  resource_group_name   = "rg-dev-001"
+  private_endpoint_name           = var.private_endpoint.name
+  location                        = var.private_endpoint.location
+  resource_group_name             = var.private_endpoint.resource_group_name
+  private_service_connection_name = var.private_endpoint.private_service_connection_name
 
   subnet_id = module.subnet.subnet_ids["private_endpoint"]
 
